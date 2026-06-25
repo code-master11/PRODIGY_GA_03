@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Markov Chain Text Generator | Task-03</title>
+  <meta name="description" content="An interactive text generation tool powered by Markov chains. Build statistical language models and generate creative text using word-level or character-level analysis." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Background particles -->
+  <div class="bg-grid" aria-hidden="true"></div>
+  <canvas id="particle-canvas" aria-hidden="true"></canvas>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="header-badge">
+        <span class="badge-task">TASK-03</span>
+        <span class="badge-dot"></span>
+        <span class="badge-label">AI &amp; ML</span>
+      </div>
+      <h1 class="header-title">
+        <span class="title-gradient">Markov Chain</span>
+        <span class="title-sub">Text Generator</span>
+      </h1>
+      <p class="header-desc">
+        A statistical language model that predicts the probability of a word or character 
+        based on its preceding context — generating coherent, creative text sequences.
+      </p>
+      <div class="header-stats" id="header-stats">
+        <div class="stat-chip">
+          <span class="stat-icon">🧠</span>
+          <span class="stat-text">Ready to Train</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-icon">📊</span>
+          <span class="stat-text" id="stat-states">0 States</span>
+        </div>
+        <div class="stat-chip">
+          <span class="stat-icon">🔗</span>
+          <span class="stat-text" id="stat-transitions">0 Transitions</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Section 1: Configuration & Training -->
+    <section class="section config-section" id="section-config">
+      <div class="section-header">
+        <div class="section-number">01</div>
+        <div>
+          <h2 class="section-title">Configure &amp; Train</h2>
+          <p class="section-subtitle">Set up your Markov chain model parameters</p>
+        </div>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="control-group">
+        <label class="control-label">Generation Mode</label>
+        <div class="toggle-group" id="mode-toggle" role="group" aria-label="Generation mode">
+          <button class="toggle-btn active" id="btn-word" data-mode="word">
+            <span class="toggle-icon">📝</span>
+            <span>Word Level</span>
+          </button>
+          <button class="toggle-btn" id="btn-char" data-mode="char">
+            <span class="toggle-icon">🔤</span>
+            <span>Character Level</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Order Slider -->
+      <div class="control-group">
+        <label class="control-label" for="order-slider">
+          Chain Order: <span class="slider-value" id="order-value">2</span>
+          <span class="order-hint" id="order-hint">(2-gram: uses 2 words as context)</span>
+        </label>
+        <div class="slider-track">
+          <input type="range" id="order-slider" min="1" max="4" value="2" class="slider" aria-label="Chain order" />
+          <div class="slider-ticks">
+            <span>1st</span><span>2nd</span><span>3rd</span><span>4th</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preset Selector -->
+      <div class="control-group">
+        <label class="control-label">Preset Training Texts</label>
+        <div class="preset-grid" id="preset-grid">
+          <button class="preset-btn active" data-preset="shakespeare" id="preset-shakespeare">
+            <span class="preset-emoji">🎭</span>
+            <span class="preset-name">Shakespeare</span>
+          </button>
+          <button class="preset-btn" data-preset="science" id="preset-science">
+            <span class="preset-emoji">🔬</span>
+            <span class="preset-name">Science</span>
+          </button>
+          <button class="preset-btn" data-preset="news" id="preset-news">
+            <span class="preset-emoji">📰</span>
+            <span class="preset-name">News Style</span>
+          </button>
+          <button class="preset-btn" data-preset="poem" id="preset-poem">
+            <span class="preset-emoji">🌸</span>
+            <span class="preset-name">Poetry</span>
+          </button>
+          <button class="preset-btn" data-preset="tech" id="preset-tech">
+            <span class="preset-emoji">💻</span>
+            <span class="preset-name">Technology</span>
+          </button>
+          <button class="preset-btn" data-preset="custom" id="preset-custom">
+            <span class="preset-emoji">✏️</span>
+            <span class="preset-name">Custom</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Training Text Area -->
+      <div class="control-group">
+        <label class="control-label" for="training-text">Training Text</label>
+        <div class="textarea-wrapper">
+          <textarea id="training-text" class="textarea" rows="8" 
+            placeholder="Enter or paste your training text here...&#10;&#10;The model will learn patterns from this text and generate new sequences."></textarea>
+          <div class="textarea-footer">
+            <span class="char-count" id="char-count">0 characters · 0 words</span>
+            <button class="btn-icon" id="btn-clear-text" title="Clear text">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Train Button -->
+      <button class="btn-primary" id="btn-train">
+        <span class="btn-icon-left">🚀</span>
+        <span id="btn-train-label">Train Model</span>
+        <div class="btn-glow"></div>
+      </button>
+
+      <!-- Training Progress -->
+      <div class="progress-bar-wrapper" id="progress-wrapper" hidden>
+        <div class="progress-bar" id="progress-bar"></div>
+        <span class="progress-label" id="progress-label">Training...</span>
+      </div>
+    </section>
+
+    <!-- Section 2: Generate Text -->
+    <section class="section generate-section" id="section-generate">
+      <div class="section-header">
+        <div class="section-number">02</div>
+        <div>
+          <h2 class="section-title">Generate Text</h2>
+          <p class="section-subtitle">Create new text sequences using your trained model</p>
+        </div>
+      </div>
+
+      <div class="generate-controls">
+        <div class="control-inline">
+          <label class="control-label" for="gen-length">Output Length</label>
+          <div class="slider-track">
+            <input type="range" id="gen-length" min="20" max="300" value="80" class="slider" />
+            <div class="slider-value-inline">
+              <span id="gen-length-value">80</span> <span id="gen-unit">words</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-inline">
+          <label class="control-label" for="gen-count">Number of Variants</label>
+          <div class="variants-toggle" id="variants-group">
+            <button class="variant-btn active" data-count="1">1</button>
+            <button class="variant-btn" data-count="3">3</button>
+            <button class="variant-btn" data-count="5">5</button>
+          </div>
+        </div>
+
+        <div class="control-inline seed-row">
+          <label class="control-label" for="seed-input">Seed Text (optional)</label>
+          <input type="text" id="seed-input" class="input-text" placeholder="Start with a word or phrase..." />
+        </div>
+      </div>
+
+      <div class="generate-actions">
+        <button class="btn-primary btn-generate" id="btn-generate" disabled>
+          <span class="btn-icon-left">✨</span>
+          <span>Generate Text</span>
+          <div class="btn-glow"></div>
+        </button>
+        <button class="btn-secondary" id="btn-download" disabled title="Download generated text">
+          <span>⬇</span> Download
+        </button>
+      </div>
+
+      <!-- Output Area -->
+      <div class="output-container" id="output-container">
+        <div class="output-placeholder" id="output-placeholder">
+          <div class="placeholder-icon">🤖</div>
+          <p>Train the model first, then generate text</p>
+        </div>
+        <div class="output-cards" id="output-cards" hidden></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Markov Chain Visualization -->
+    <section class="section viz-section" id="section-viz">
+      <div class="section-header">
+        <div class="section-number">03</div>
+        <div>
+          <h2 class="section-title">Chain Visualization</h2>
+          <p class="section-subtitle">Explore the learned state transitions</p>
+        </div>
+      </div>
+
+      <div class="viz-toolbar">
+        <div class="viz-search-wrap">
+          <input type="text" id="viz-search" class="input-text" placeholder="Search for a state/word..." />
+        </div>
+        <div class="viz-actions">
+          <button class="btn-secondary btn-sm" id="btn-show-top">Top 10 States</button>
+          <button class="btn-secondary btn-sm" id="btn-show-all">Show Matrix</button>
+        </div>
+      </div>
+
+      <div class="viz-container" id="viz-container">
+        <canvas id="viz-canvas"></canvas>
+        <div class="viz-placeholder" id="viz-placeholder">
+          <div class="placeholder-icon">🕸️</div>
+          <p>Train a model to visualize the Markov chain graph</p>
+        </div>
+      </div>
+
+      <!-- Matrix View -->
+      <div class="matrix-container" id="matrix-container" hidden>
+        <div class="matrix-scroll">
+          <table id="matrix-table" class="matrix-table"></table>
+        </div>
+      </div>
+
+      <!-- Node detail panel -->
+      <div class="node-detail" id="node-detail" hidden>
+        <h3 class="node-detail-title">State Details</h3>
+        <div id="node-detail-content"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: How it Works -->
+    <section class="section theory-section" id="section-theory">
+      <div class="section-header">
+        <div class="section-number">04</div>
+        <div>
+          <h2 class="section-title">How It Works</h2>
+          <p class="section-subtitle">The mathematics behind Markov chains</p>
+        </div>
+      </div>
+
+      <div class="theory-grid">
+        <div class="theory-card">
+          <div class="theory-icon">📚</div>
+          <h3>Training Phase</h3>
+          <p>The model scans the training text and records, for each sequence of N words (N-gram), what words follow it and how often. These frequencies become transition probabilities.</p>
+          <div class="theory-formula">P(wₙ | wₙ₋₁) = count(wₙ₋₁, wₙ) / count(wₙ₋₁)</div>
+        </div>
+        <div class="theory-card">
+          <div class="theory-icon">🎲</div>
+          <h3>Generation Phase</h3>
+          <p>Starting from a seed state, the model randomly samples the next word proportional to the learned probabilities. This process repeats until the desired length is reached.</p>
+          <div class="theory-formula">next = sample(transitions[current_state])</div>
+        </div>
+        <div class="theory-card">
+          <div class="theory-icon">📈</div>
+          <h3>Order Effect</h3>
+          <p>Higher order chains use more context, producing more coherent text but requiring more training data. Lower order chains are more creative but less structured.</p>
+          <div class="theory-formula">Order N → N-gram context window</div>
+        </div>
+        <div class="theory-card">
+          <div class="theory-icon">🔤</div>
+          <h3>Character vs Word</h3>
+          <p>Character-level models learn letter transitions and can generate novel words. Word-level models maintain vocabulary but can't invent new words.</p>
+          <div class="theory-formula">Char: P(cₙ|cₙ₋₁) · Word: P(wₙ|wₙ₋₁)</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p>Task-03 · Text Generation with Markov Chains · Built with Vanilla JS</p>
+  </footer>
+
+  <script src="markov.js"></script>
+  <script src="viz.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
